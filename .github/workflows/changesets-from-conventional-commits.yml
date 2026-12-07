@@ -1,7 +1,8 @@
 name: Add changeset from conventional commits
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] gated to renovate[bot]/squiggler-legacy[bot]/squiggler-app[bot]; no PR code is checked out or executed in the reusable workflow
+  # `pull_request` is enough because the bots push branches to this repo, so secrets are available.
+  pull_request:
     types: [opened, synchronize]
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
