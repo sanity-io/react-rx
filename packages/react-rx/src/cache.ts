@@ -52,7 +52,7 @@ export function getOrCreateStore<ObservableType extends Observable<any>>(
       }),
       // Note: any value or error emitted by the provided observable will be mapped to the cache entry's mutable state
       // and the observable is thereafter only used as a notifier to call `onStoreChange`, hence the `void` return type.
-      map((value) => void value),
+      map(() => undefined),
       // Ensure that the cache entry is deleted when the observable completes or errors, so the
       // last snapshot or error does not outlive the source and a later mount re-subscribes it.
       // Comparing `state` (unique per entry) prevents teardown of a stale, already replaced entry
