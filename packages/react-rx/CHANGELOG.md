@@ -1,5 +1,11 @@
 # react-rx
 
+## 7.1.1
+
+### Patch Changes
+
+- [#733](https://github.com/sanity-io/react-rx/pull/733) [`f49b0f3`](https://github.com/sanity-io/react-rx/commit/f49b0f355a104f4f1c2a5aeb262eb4f6cb1297b2) Thanks [@squiggler-app](https://github.com/apps/squiggler-app)! - fix(deps): update react monorepo
+
 ## 7.1.0
 
 ### Minor Changes
