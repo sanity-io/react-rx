@@ -632,15 +632,7 @@ test('disabled re-renders do not renew grace — entry still evicts for later mo
 
 test('settled entry is evicted after one retention window, not two', async () => {
   const subject = new Subject<string>()
-  let active = 0
-  const observable = new Observable<string>((subscriber) => {
-    active++
-    const sub = subject.subscribe(subscriber)
-    return () => {
-      active--
-      sub.unsubscribe()
-    }
-  })
+  const observable = new Observable<string>((subscriber) => subject.subscribe(subscriber))
   let fallbackCount = 0
 
   function Parent() {
