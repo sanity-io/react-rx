@@ -1,0 +1,57 @@
+name: pnpm update
+
+on:
+  schedule:
+    - cron: '0 5 * * 1-5' # Weekdays at 05:00 UTC (06:00 Europe/Oslo in winter)
+  workflow_dispatch:
+    inputs:
+      allow-immature-versions:
+        description: >-
+          Let the update PR add minimumReleaseAgeExclude entries for versions that are too new.
+          These entries need human review: the minimum release age gate protects against
+          supply-chain worm attacks.
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions:
+  contents: read # for checkout
+
+jobs:
+  update:
+    if: github.repository == 'sanity-io/react-rx' # Don't run on forks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ vars.ECOSPARK_CLIENT_ID }}
+          private-key: ${{ secrets.ECOSPARK_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: pnpm/update@5bd0720faaf9d3a74c4f8363b069a602a532ac4b # v0.1.1
+        env:
+          # Only an explicit 'true' is strict. Otherwise pnpm appends too-new versions to
+          # `minimumReleaseAgeExclude` when nothing older satisfies a range, instead of failing.
+          PNPM_CONFIG_MINIMUM_RELEASE_AGE_STRICT: ${{ github.event_name == 'workflow_dispatch' && inputs.allow-immature-versions == true && 'false' || 'true' }}
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          update-deps: ranges
+          changesets: true
+          commit-message: 'chore(deps): update dependencies (pnpm update)'
+          pr-title: 'chore(deps): update dependencies (pnpm update)'
+          # - msw's install script is disabled in `allowBuilds`, so its worker has to be copied explicitly
+          # - lint errors without an autofix shouldn't prevent the PR from opening, CI reports them there
+          # - the app token can't push workflow files, so formatting changes to them are dropped
+          post-update: |
+            pnpm dedupe --config.ignore-scripts=true
+            pnpm --filter async-react exec msw init
+            pnpm format || echo "::warning::pnpm format failed, see the log above"
+            git restore .github/workflows
