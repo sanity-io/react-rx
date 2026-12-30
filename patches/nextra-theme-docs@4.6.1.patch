@@ -1,0 +1,32 @@
+diff --git a/dist/layout.js b/dist/layout.js
+index 57a511faacf75820f822be305d66c61494ca998a..10556b8e0c170706922f583810f2b7de948e501e 100644
+--- a/dist/layout.js
++++ b/dist/layout.js
+@@ -27,7 +27,10 @@ const Layout = (t0) => {
+     const {
+       data: t12,
+       error
+-    } = LayoutPropsSchema.safeParse(themeConfig);
++    } = LayoutPropsSchema.safeParse({
++      ...themeConfig,
++      children
++    });
+     data = t12;
+     if (error) {
+       throw z.prettifyError(error);
+@@ -42,6 +45,7 @@ const Layout = (t0) => {
+   let navbar;
+   let nextThemes;
+   let pageMap;
++  let _children;
+   let rest;
+   if ($[5] !== data) {
+     ({
+@@ -50,6 +54,7 @@ const Layout = (t0) => {
+       pageMap,
+       nextThemes,
+       banner,
++      children: _children,
+       ...rest
+     } = data);
+     $[5] = data;
