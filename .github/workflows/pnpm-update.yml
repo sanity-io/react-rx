@@ -43,7 +43,6 @@ jobs:
           PNPM_CONFIG_MINIMUM_RELEASE_AGE_STRICT: ${{ github.event_name == 'workflow_dispatch' && inputs.allow-immature-versions == true && 'false' || 'true' }}
         with:
           token: ${{ steps.app-token.outputs.token }}
-          branch: chore/update-dependencies
           update-deps: ranges
           changesets: true
           commit-message: 'chore(deps): update dependencies (pnpm update)'
@@ -56,20 +55,3 @@ jobs:
             pnpm --filter async-react exec msw init
             pnpm format || echo "::warning::pnpm format failed, see the log above"
             git restore .github/workflows
-      # pnpm/update has no outputs, so the PR is looked up by its branch. Forks can use the same
-      # branch name, so their PRs are filtered out.
-      - name: Find the update Pull Request
-        id: update-pr
-        env:
-          GH_REPO: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          number="$(gh pr list --head chore/update-dependencies --state open --json number,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')"
-          echo "number=$number" >> "$GITHUB_OUTPUT"
-      - name: Enable automerge on Pull Request
-        if: steps.update-pr.outputs.number != ''
-        env:
-          GH_REPO: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-          PR_NUMBER: ${{ steps.update-pr.outputs.number }}
-        run: gh pr merge --squash --auto "$PR_NUMBER"
